@@ -1,6 +1,6 @@
 # Wilsonville neighborhood sections
 
-Splits every single-family home in Wilsonville, Oregon (5,949 homes) into 87 walkable
+Splits every single-family home in Wilsonville, Oregon (5,876 homes) into 87 walkable
 **sections** of roughly 45–90 homes, grouped into 12 neighborhoods. Volunteers get one
 section each: a phone-friendly web map with a walk list, or a printed one-page PDF with a
 QR code that opens that section on the web map.
@@ -35,8 +35,9 @@ everything else. Keep the other IDs as they are; gaps in numbering are fine.
 
 - Dec 2, 2026: MC-05 dissolved (into MC-03, MC-04 and MC-07) and MC-03's Highland Cir/Ct homes
   moved to MC-01. MC-03 is 105 homes by the owner's choice. There is no MC-05 any more.
-- Dec 2, 2026: AM-02 merged into AM-01 (142 addresses, 73 of them numbered units that are really
-  apartments; the owner chose to keep them listed). There is no AM-02 any more.
+- Dec 2, 2026: AM-02 merged into AM-01, and the 73 numbered units there (apartments) were removed
+  from the data in step 1. AM-01 is now 69 homes: Vale Ct / Greenway / Terrene plus a separate
+  pocket of 12 on Ryber Rd about 900 ft east. There is no AM-02 any more.
 
 ## Layout
 
@@ -88,7 +89,8 @@ is `python pipeline/fetch_data.py --lots-only`, which downloads only the lot out
 
 - **Locked (default):** step 4 reads the current `sections.json` and keeps every home in its
   current section with the same ID. Homes that appear in new data join the section of the
-  nearest assigned home. Removed homes simply disappear. Outlines, colors, web data and PDFs
+  nearest assigned home. Removed homes simply disappear. A section always stays in one
+  neighborhood, even if step 2 would now group some of its homes elsewhere. Outlines, colors, web data and PDFs
   are all regenerated.
 - **`--reassign`:** runs the full algorithm below. It is deterministic (same input, same
   output), but even a small data change can ripple through a whole neighborhood.
@@ -121,7 +123,8 @@ coordinate bisection (patchy sections in dense Villebois).
 
 - Source: Metro RLIS `Taxlots_(Public)` layer 3, `JURIS_CITY='WILSONVILLE' AND LANDUSE='SFR'`
   (6,000 lots, data dated Nov 5, 2026). Apartments and condos are excluded by design.
-- Unit numbers are moved from the street into the house number (`8230 #54`, Maxine Ln).
+- Addresses with a unit number (`8230 SW MAXINE LN UNIT 54`; 73 lots on Ash Meadows Blvd, Maxine Ln
+  and Roger Blvd) are apartments and are dropped (owner's request, Dec 2026).
 - Lots with no address (`NO SITUS`) are dropped.
 - Street typos fixed: Palmermo→Palermo, Orchards→Orchard Dr, Villeobois→Villebois Dr N,
   Wehlers→Wehler Way, and `TRILLIUM CT`→`SW TRILLIUM CT`.
@@ -145,7 +148,7 @@ python ../tools/viz.py X0 X1 Y0 Y1 out.png   # quick dot map for an area (EPSG:2
 ```
 
 Baseline for the current published sections: purity overall 0.934, worst about 0.74 (MC-04),
-1 section with a gap over 500 ft (MP-01, which is genuinely two small pockets of homes),
+2 sections with a gap over 500 ft (MP-01 and AM-01, each genuinely two pockets of homes),
 4 of 188 normal blocks split. Also eyeball the PDF pages for anything the numbers miss.
 
 ## Web map notes (`index.html`)

@@ -309,6 +309,18 @@ if LOCK:
             prev[(_h[2], _h[3])] = _t['id']
     prev_order = {t['id']: j for j, t in enumerate(_P['turfs'])}
     print('locked mode: reusing', len(prev), 'existing home assignments (use --reassign to recompute)')
+    # A section must stay in one neighborhood. If the data changed enough that step 2 now groups some
+    # of a section's homes differently (e.g. removing the Ash Meadows apartments cut Ryber Rd off from
+    # Vale Ct), put every home back in the neighborhood most of its section is in.
+    _by = defaultdict(list)
+    for _i, _h in enumerate(homes):
+        _sid = prev.get((_h['num'], _h['street']))
+        if _sid: _by[_sid].append(_i)
+    for _sid, _m in _by.items():
+        _top = Counter(comp[_m].tolist()).most_common(1)[0][0]
+        if (comp[_m] != _top).any():
+            print(f'  {_sid}: keeping {int((comp[_m] != _top).sum())} home(s) with the rest of their section')
+            comp[_m] = _top
 else:
     print('reassign mode: computing all sections from scratch')
 

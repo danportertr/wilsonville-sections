@@ -21,8 +21,8 @@ for ln in lines[2:]:
         continue
     m = re.search(r' (UNIT|APT|SPC|STE|#)\s*(\S*)$', st)
     if m:
+        if m.group(2): continue  # numbered units (Ash Meadows Blvd, Maxine Ln, Roger Blvd) are apartments: owner asked to drop them
         st = st[:m.start()]
-        if m.group(2): num = f'{num} #{m.group(2)}'
     st = st.replace('PALMERMO', 'PALERMO')
     st = {'SW ORCHARDS DR': 'SW ORCHARD DR', 'TRILLIUM CT': 'SW TRILLIUM CT',
           'SW VILLEOBOIS DR N': 'SW VILLEBOIS DR N', 'SW WEHLERS WAY': 'SW WEHLER WAY'}.get(st, st)
