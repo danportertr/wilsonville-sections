@@ -1,6 +1,6 @@
 # Wilsonville neighborhood sections
 
-Splits every single-family home in Wilsonville, Oregon (5,949 homes) into 88 walkable
+Splits every single-family home in Wilsonville, Oregon (5,949 homes) into 87 walkable
 **sections** of roughly 45–90 homes, grouped into 12 neighborhoods. Volunteers get one
 section each: a phone-friendly web map with a walk list, or a printed one-page PDF with a
 QR code that opens that section on the web map.
@@ -35,6 +35,8 @@ everything else. Keep the other IDs as they are; gaps in numbering are fine.
 
 - Dec 2, 2026: MC-05 dissolved (into MC-03, MC-04 and MC-07) and MC-03's Highland Cir/Ct homes
   moved to MC-01. MC-03 is 105 homes by the owner's choice. There is no MC-05 any more.
+- Dec 2, 2026: AM-02 merged into AM-01 (142 addresses, 73 of them numbered units that are really
+  apartments; the owner chose to keep them listed). There is no AM-02 any more.
 
 ## Layout
 
