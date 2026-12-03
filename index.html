@@ -686,6 +686,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   --street-case: #c4ccc9;
   --arterial: #f6d98a;
   --arterial-case: #c9a64a;
+  --lot: #9aa7a3;
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
   --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
@@ -694,13 +695,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   :root:not([data-theme="light"]) {
     --bg: #121816; --panel: #19211f; --ink: #e4ebe9; --muted: #95a4a0; --line: #2c3633;
     --accent: #5cc4ae; --accent-soft: #1f3a34; --map: #1b2321; --street: #3a4542; --street-case: #2a3331;
-    --arterial: #8a7434; --arterial-case: #5c4d22; color-scheme: dark;
+    --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121816; --panel: #19211f; --ink: #e4ebe9; --muted: #95a4a0; --line: #2c3633;
   --accent: #5cc4ae; --accent-soft: #1f3a34; --map: #1b2321; --street: #3a4542; --street-case: #2a3331;
-  --arterial: #8a7434; --arterial-case: #5c4d22; color-scheme: dark;
+  --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -785,6 +786,8 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
 const PAGE_URL = location.origin + location.pathname;
 const PALETTE = ["#3b8ea5", "#e0a339", "#7a9e4a", "#c56b8a", "#8a6fc9", "#d9734e"];
 let D, ST, map, turfLayers = {}, homeLayer, labelLayer, selected = null;
+let LOTS = null, lotLayers = {}, lotGroup, nearLayer, backCanvas;
+const LOT_ZOOM = 15.5; // property lines appear from this zoom in
 const byId = {};
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
@@ -813,6 +816,14 @@ async function init() {
   L.polyline(major.concat(fwy), { renderer: streetsCanvas, color: c("--arterial-case"), weight: 8, interactive: false }).addTo(map);
   L.polyline(major.concat(fwy), { renderer: streetsCanvas, color: c("--arterial"), weight: 5.5, interactive: false }).addTo(map);
 
+  // Property lines and the faded homes of neighboring sections sit in their own pane underneath the
+  // sections and ignore the mouse, so taps still land on the section shapes above them.
+  map.createPane("back"); map.getPane("back").style.zIndex = 350; map.getPane("back").style.pointerEvents = "none";
+  backCanvas = L.canvas({ pane: "back", padding: 0.3 });
+  lotGroup = L.layerGroup(); nearLayer = L.layerGroup().addTo(map);
+  fetch("lots.json").then(r => r.ok ? r.json() : null).then(j => { if (j) { LOTS = j; buildLots(); } }).catch(() => {});
+  map.on("zoomend", showLots);
+
   const bounds = L.latLngBounds([]);
   D.turfs.forEach(t => {
     const col = PALETTE[t.c % PALETTE.length];
@@ -833,6 +844,40 @@ async function init() {
   route();
 }
 
+// lots.json: {section id: [ring, ...]}, each ring [lon0, lat0, dlon, dlat, ...] in millionths of a degree
+function buildLots() {
+  const col = getComputedStyle(document.documentElement).getPropertyValue("--lot").trim();
+  Object.entries(LOTS).forEach(([id, rings]) => {
+    const polys = rings.map(f => {
+      const out = []; let x = 0, y = 0;
+      for (let i = 0; i < f.length; i += 2) { x += f[i]; y += f[i + 1]; out.push([y / 1e6, x / 1e6]); }
+      return out;
+    });
+    lotLayers[id] = L.polygon(polys, { renderer: backCanvas, pane: "back", color: col, weight: 1, fill: false, interactive: false }).addTo(lotGroup);
+  });
+  styleLots(); showLots();
+}
+function styleLots() {
+  Object.entries(lotLayers).forEach(([id, l]) => l.setStyle({ opacity: !selected ? 0.8 : id === selected ? 1 : 0.45 }));
+}
+function showLots() {
+  const on = map.getZoom() >= LOT_ZOOM;
+  if (on && !map.hasLayer(lotGroup)) lotGroup.addTo(map);
+  if (!on && map.hasLayer(lotGroup)) lotGroup.remove();
+}
+// faded dots for homes that belong to the sections around the selected one
+function drawNear(id) {
+  nearLayer.clearLayers();
+  if (!id) return;
+  const area = turfLayers[id].getBounds().pad(1);
+  D.turfs.forEach(t => {
+    if (t.id === id || !area.intersects(turfLayers[t.id].getBounds())) return;
+    t.homes.forEach(([lat, lon]) => {
+      if (area.contains([lat, lon])) L.circleMarker([lat, lon], { renderer: backCanvas, pane: "back", radius: 3, stroke: false, fillColor: t.col, fillOpacity: 0.55, interactive: false }).addTo(nearLayer);
+    });
+  });
+}
+
 function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   if (byId[id]) showTurf(id); else showOverview();
@@ -842,7 +887,7 @@ function go(id) { if (location.hash.slice(1) === id) route(); else location.hash
 function showOverview() {
   selected = null;
   Object.entries(turfLayers).forEach(([id, l]) => l.setStyle({ fillOpacity: 0.32, weight: 1.5 }));
-  homeLayer.clearLayers();
+  homeLayer.clearLayers(); drawNear(null); styleLots();
   map.fitBounds(D.bounds, { padding: [10, 10] });
   const html = D.nbhds.map(nb => `
     <section class="nb">
@@ -861,7 +906,7 @@ function showTurf(id) {
   const t = byId[id]; selected = id;
   Object.entries(turfLayers).forEach(([k, l]) => l.setStyle(k === id ? { fillOpacity: 0.22, weight: 3.5 } : { fillOpacity: 0.08, weight: 1 }));
   map.fitBounds(turfLayers[id].getBounds(), { padding: [24, 24], maxZoom: 18 });
-  homeLayer.clearLayers();
+  homeLayer.clearLayers(); drawNear(id); styleLots();
   t.homes.forEach(([lat, lon, num, st]) => {
     L.circleMarker([lat, lon], { radius: 4, color: "#1b2422", weight: 1, fillColor: t.col, fillOpacity: 1 })
       .bindTooltip(`${num} ${pretty(st)}`).addTo(homeLayer);
@@ -888,7 +933,7 @@ function showTurf(id) {
       <div class="meta">${esc(t.nbhd)} · <b>${t.n}</b> homes · ${Object.keys(groups).length} streets</div></div>
     <div class="actions"><button class="btn" id="copy">Copy link to this section</button></div>
     <div><div class="meta" id="prog"></div><div class="progress"><div id="bar"></div></div>
-      <p class="note">Tap an address to mark it visited. Marks stay on this device only.</p></div>
+      <p class="note">Tap an address to mark it visited. Marks stay on this device only. Thin gray lines are property lines; faded dots are homes in the sections next door.</p></div>
     ${streetsHtml}</div>`;
   $("#back").onclick = () => { location.hash = ""; };
   if ($("#prev")) $("#prev").onclick = () => go(nb.turfs[idx - 1]);
