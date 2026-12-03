@@ -28,6 +28,7 @@ NAMES = {  # keyed by dominant street, (name, code)
     'SW MAGNOLIA AVE': ('Old Town', 'OT'),
     'SW WAGNER ST': ('Wagner St', 'WG'),
     'SW MONTGOMERY WAY': ('Montgomery / Cedar Pointe', 'MP'),
+    'SW MATZEN DR': ('Hazelwood', 'HZ'),   # only via OWN_NBHD below; step 2 groups it with Villebois
 }
 
 def numval(s):
@@ -321,6 +322,11 @@ if LOCK:
         if (comp[_m] != _top).any():
             print(f'  {_sid}: keeping {int((comp[_m] != _top).sum())} home(s) with the rest of their section')
             comp[_m] = _top
+    # Sections the owner treats as a neighborhood of their own even though step 2 joins them to a
+    # bigger one. The section keeps its ID (VB-37 stays VB-37) so links and printed pages still work.
+    OWN_NBHD = ['VB-37']   # Hazelwood
+    for _sid in OWN_NBHD:
+        if _sid in _by: comp[_by[_sid]] = comp.max() + 1
 else:
     print('reassign mode: computing all sections from scratch')
 

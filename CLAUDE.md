@@ -1,7 +1,7 @@
 # Wilsonville neighborhood sections
 
-Splits every single-family home in Wilsonville, Oregon (5,876 homes) into 87 walkable
-**sections** of roughly 45–90 homes, grouped into 12 neighborhoods. Volunteers get one
+Splits every single-family home in Wilsonville, Oregon (5,873 homes) into 87 walkable
+**sections** of roughly 45–90 homes, grouped into 13 neighborhoods. Volunteers get one
 section each: a phone-friendly web map with a walk list, or a printed one-page PDF with a
 QR code that opens that section on the web map.
 
@@ -38,6 +38,10 @@ everything else. Keep the other IDs as they are; gaps in numbering are fine.
 - Dec 2, 2026: AM-02 merged into AM-01, and the 73 numbered units there (apartments) were removed
   from the data in step 1. AM-01 is now 69 homes: Vale Ct / Greenway / Terrene plus a separate
   pocket of 12 on Ryber Rd about 900 ft east. There is no AM-02 any more.
+- Dec 2, 2026: VB-37 is the Hazelwood neighborhood, not Villebois. It keeps the ID VB-37 but is
+  listed as its own neighborhood (`OWN_NBHD` in step 4, locked mode only; `--reassign` would fold
+  it back into Villebois and renumber). Three lots there that aren't single-family homes were
+  added to `EXCLUDE`.
 
 ## Layout
 
@@ -129,7 +133,8 @@ coordinate bisection (patchy sections in dense Villebois).
 - Street typos fixed: Palmermo→Palermo, Orchards→Orchard Dr, Villeobois→Villebois Dr N,
   Wehlers→Wehler Way, and `TRILLIUM CT`→`SW TRILLIUM CT`.
 - Duplicate addresses (one house on several tax lots, e.g. 8 on Wagner St) are merged.
-- `EXCLUDE` set: 28455 SW Boones Ferry Rd (owner asked to remove it).
+- `EXCLUDE` set (owner asked to remove them): 28455 SW Boones Ferry Rd; 29995 SW Brown Rd,
+  10665 and 10725 SW Wilsonville Rd (not single-family homes).
 - Isolated homes (nearest other home over 250 ft away) are dropped (11 homes).
 
 Neighborhood names live in `NAMES` in step 4, keyed by each neighborhood's most common

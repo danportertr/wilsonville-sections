@@ -27,7 +27,9 @@ for ln in lines[2:]:
     st = {'SW ORCHARDS DR': 'SW ORCHARD DR', 'TRILLIUM CT': 'SW TRILLIUM CT',
           'SW VILLEOBOIS DR N': 'SW VILLEBOIS DR N', 'SW WEHLERS WAY': 'SW WEHLER WAY'}.get(st, st)
     homes.append(dict(x=mx + int(dx), y=my + int(dy), num=num, street=st))
-EXCLUDE = {('28455', 'SW BOONES FERRY RD')}
+EXCLUDE = {('28455', 'SW BOONES FERRY RD'),
+           # not single-family homes (owner, Dec 2026)
+           ('29995', 'SW BROWN RD'), ('10665', 'SW WILSONVILLE RD'), ('10725', 'SW WILSONVILLE RD')}
 _g = {}
 for h in homes:
     k = (h['num'], h['street'])

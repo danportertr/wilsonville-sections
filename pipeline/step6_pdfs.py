@@ -261,10 +261,12 @@ def overview_pages(c):
     c.setFont('Helvetica-Bold', 9); c.setFillColor(ACC); c.drawString(M, y, 'NEIGHBORHOODS'); y -= 14
     rows = [(n['name'], f"{n['homes']:,} homes", f"{n['turfs'][0]}–{n['turfs'][-1]}" if len(n['turfs']) > 1 else n['turfs'][0]) for n in nbhds]
     top = y
+    ncol = max(3, math.ceil(len(rows) / 4)); colw = (W - 2 * M) / ncol   # 4 rows per column
     for k, (a, b, cc) in enumerate(rows):
         cx = M + (k // 4) * colw; cy = top - (k % 4) * 36
         c.setFont('Helvetica-Bold', 9); c.setFillColor(INK); c.drawString(cx, cy, a)
-        c.setFont('Helvetica', 8); c.setFillColor(MUTED); c.drawString(cx, cy - 11, f'{b}  ·  sections {cc}')
+        c.setFont('Helvetica', 8 if ncol == 3 else 7); c.setFillColor(MUTED)
+        c.drawString(cx, cy - 11, f"{b}  ·  section{'s' if '–' in cc else ''} {cc}")
     c.setFont('Helvetica', 8); c.setFillColor(MUTED)
     c.drawString(M, M + 40, 'Neighborhoods are split along I-5, the Willamette River and the main arterials; sections keep both sides of a street together where possible.')
     c.drawString(M, M + 28, f'Live map with a link for each section: {URL}')
