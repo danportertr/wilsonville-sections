@@ -43,6 +43,8 @@ everything else. Keep the other IDs as they are; gaps in numbering are fine.
   would fold it back into Villebois and renumber). Old `#VB-37` links and QR codes are redirected
   to HW-01 by `RENAMED` in `index.html`; add to that map if another section is ever renamed. Three lots there that aren't single-family homes were
   added to `EXCLUDE`.
+- Dec 2, 2026: the 13 Vlahos Dr homes in MC-06 moved to MC-08, and 28915 SW Meadows Loop moved
+  from MC-10 to MC-09.
 
 ## Layout
 
