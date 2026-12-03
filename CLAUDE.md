@@ -1,6 +1,6 @@
 # Wilsonville neighborhood sections
 
-Splits every single-family home in Wilsonville, Oregon (5,949 homes) into 89 walkable
+Splits every single-family home in Wilsonville, Oregon (5,949 homes) into 88 walkable
 **sections** of roughly 45–90 homes, grouped into 12 neighborhoods. Volunteers get one
 section each: a phone-friendly web map with a walk list, or a printed one-page PDF with a
 QR code that opens that section on the web map.
@@ -25,6 +25,16 @@ QR code that opens that section on the web map.
    Small clusters are fine.
 7. Wording: say "sections", not "turfs". Internal code still uses `turf` in variable names;
    that's fine, but anything user-facing says "section".
+
+## Hand edits to sections
+
+The owner sometimes moves homes between sections by hand. Do it by moving the home rows between
+sections in `sections.json` (only each section's `homes` list matters; drop a section that ends up
+empty, from `turfs` and from its neighborhood's list), then run the locked build, which redraws
+everything else. Keep the other IDs as they are; gaps in numbering are fine.
+
+- Dec 2, 2026: MC-05 dissolved (into MC-03, MC-04 and MC-07) and MC-03's Highland Cir/Ct homes
+  moved to MC-01. MC-03 is 105 homes by the owner's choice. There is no MC-05 any more.
 
 ## Layout
 
