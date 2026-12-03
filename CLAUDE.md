@@ -51,6 +51,7 @@ index.html          web map (hand-maintained; Leaflet 1.9.4 JS from cdnjs, its C
 sections.json       GENERATED - section data the web map loads
 streets.json        GENERATED - simplified street layer the web map draws
 lots.json           GENERATED - property lines (lot outlines) per section, for the web map
+water.json          GENERATED - Willamette River shape, for the web map
 README.md           short public readme for the GitHub repo
 data/raw/           county data snapshot (Nov 2026), input to the pipeline
 pipeline/           build scripts (see below)
@@ -59,8 +60,8 @@ build/              GENERATED intermediates (pickles), gitignored
 pdfs/               GENERATED PDFs, gitignored
 ```
 
-GitHub Pages serves the repo root, so `index.html`, `sections.json`, `streets.json` and
-`lots.json` must stay at the top level. Everything else in the repo is harmless to publish (it's all
+GitHub Pages serves the repo root, so `index.html`, `sections.json`, `streets.json`,
+`lots.json` and `water.json` must stay at the top level. Everything else in the repo is harmless to publish (it's all
 public county data), but don't commit `build/` or `pdfs/`.
 
 ## Build
@@ -81,7 +82,7 @@ Each step runs with `build/` as its working directory and reads and writes pickl
 | 2 | `step2_neighborhoods.py` | link homes within 260 ft unless a barrier lies between them; connected groups = neighborhoods |
 | 3 | `step3_blocks.py` | polygonize all streets into city blocks; tag each home with its block |
 | 4 | `step4_sections.py` | split each neighborhood into sections (or reuse existing ones when locked); draw section outlines |
-| 5 | `step5_finalize.py` | assign map colors so neighbors differ; write `sections.json`, `streets.json` and `lots.json` (plus `build/lots.pkl` for the PDFs) |
+| 5 | `step5_finalize.py` | assign map colors so neighbors differ; write `sections.json`, `streets.json`, `lots.json` and `water.json` (plus `build/lots.pkl` for the PDFs) |
 | 6 | `step6_pdfs.py` | overview page plus one letter page per section (map, odd/even checklist, QR); zip |
 
 `pipeline/fetch_data.py` re-downloads the raw data from Oregon Metro's public ArcGIS
@@ -167,6 +168,8 @@ Baseline for the current published sections: purity overall 0.934, worst about 0
 - There are no map tiles: streets are drawn from `streets.json`. This keeps the page
   self-contained and lets the PDFs match it.
 - Address search covers both street names and house numbers.
+- The Willamette River is drawn from `water.json` (Metro's major-rivers layer; creeks and ponds
+  aren't in the data). The PDFs draw it straight from the pipeline's river shape.
 - Property lines come from `lots.json` (loaded after the page is up; the map works without it) and
   show from zoom 15.5 in. In a section view the neighbors' lot lines are fainter, and homes in
   nearby sections show as faded dots in that section's color. Both are drawn in a `back` pane
@@ -184,5 +187,5 @@ Baseline for the current published sections: purity overall 0.934, worst about 0
 
 ## Deploying
 
-Commit the regenerated `sections.json` / `streets.json` / `lots.json` / `index.html` and push to `main`.
+Commit the regenerated `sections.json` / `streets.json` / `lots.json` / `water.json` / `index.html` and push to `main`.
 Pages republishes in a minute or two. When sections change, regenerate and redistribute the PDFs too.

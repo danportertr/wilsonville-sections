@@ -21,6 +21,7 @@ INK = HexColor('#1b2422'); MUTED = HexColor('#5d6b68'); ACC = HexColor('#0f6b5c'
 sg = [(nm, t, g) for nm, t, g in S['street_geoms']]
 stree = STRtree([g for _, _, g in sg])
 ptree = STRtree([t['poly'] for t in turfs])
+RIVER = S.get('river')
 # property lines from step 5 (optional) and which section each home is in
 LOTS = pickle.load(open('lots.pkl', 'rb')) if os.path.exists('lots.pkl') else []
 ltree = STRtree([g for _, g in LOTS]) if LOTS else None
@@ -83,6 +84,13 @@ def draw_map(c, fr, focus=None, label_turfs=True, house_nums=False, street_font=
     c.saveState()
     pa = c.beginPath(); pa.rect(fr.fx, fr.fy, fr.fw, fr.fh); c.clipPath(pa, stroke=0, fill=0)
     c.setFillColor(HexColor('#eef1ee')); c.rect(fr.fx, fr.fy, fr.fw, fr.fh, stroke=0, fill=1)
+    if RIVER is not None:   # the Willamette, under everything else
+        wv = RIVER.intersection(vb)
+        if not wv.is_empty:
+            c.setFillColor(HexColor('#c3dcea'))
+            path_poly(c, fr, wv, stroke=0, fill=1)
+            if focus is None:
+                rp = wv.representative_point(); halo_text(c, *fr.p(rp.x, rp.y), 'WILLAMETTE RIVER', 'Helvetica-Oblique', 5.5, 0, HexColor('#4f7f99'))
     idx = stree.query(vb)
     minor = [sg[i] for i in idx if sg[i][1] not in (1110, 1300, 1400)]
     major = [sg[i] for i in idx if sg[i][1] in (1110, 1300, 1400)]

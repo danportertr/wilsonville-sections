@@ -31,6 +31,20 @@ for nm, t, g in _S['street_geoms']:
 json.dump(rows, open('../streets.json', 'w'), separators=(',', ':'))
 print('streets', len(rows))
 
+# river for the web map (../water.json): list of polygons, each a list of rings of [lon, lat]
+from shapely.geometry import box as _box
+_h = _S['homes']
+_xs = [h['x'] for h in _h]; _ys = [h['y'] for h in _h]
+water = []
+if _S.get('river') is not None:
+    _w = _S['river'].intersection(_box(min(_xs) - 6000, min(_ys) - 6000, max(_xs) + 6000, max(_ys) + 6000)).simplify(10)
+    for g in getattr(_w, 'geoms', [_w]):
+        if g.geom_type == 'Polygon' and not g.is_empty:
+            gl = _tf(_to_ll, g)
+            water.append([r([list(c) for c in ring.coords]) for ring in [gl.exterior] + list(gl.interiors)])
+json.dump(water, open('../water.json', 'w'), separators=(',', ':'))
+print('water polygons', len(water))
+
 # property lines (../lots.json for the web map, lots.pkl for the PDFs). Each home's lot outline(s),
 # grouped by section. Web format: {section id: [ring, ...]}, ring = [lon0, lat0, dlon, dlat, ...] in
 # millionths of a degree, each point stored as the difference from the one before (keeps the file small).

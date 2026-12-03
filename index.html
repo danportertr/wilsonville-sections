@@ -687,6 +687,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   --arterial: #f6d98a;
   --arterial-case: #c9a64a;
   --lot: #9aa7a3;
+  --water: #bcd8e8;
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
   --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
@@ -695,13 +696,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   :root:not([data-theme="light"]) {
     --bg: #121816; --panel: #19211f; --ink: #e4ebe9; --muted: #95a4a0; --line: #2c3633;
     --accent: #5cc4ae; --accent-soft: #1f3a34; --map: #1b2321; --street: #3a4542; --street-case: #2a3331;
-    --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; color-scheme: dark;
+    --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; --water: #1d3948; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121816; --panel: #19211f; --ink: #e4ebe9; --muted: #95a4a0; --line: #2c3633;
   --accent: #5cc4ae; --accent-soft: #1f3a34; --map: #1b2321; --street: #3a4542; --street-case: #2a3331;
-  --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; color-scheme: dark;
+  --arterial: #8a7434; --arterial-case: #5c4d22; --lot: #4d5a56; --water: #1d3948; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -804,7 +805,7 @@ async function init() {
   $("#stats").innerHTML = `<span><b>${nHomes.toLocaleString()}</b> homes</span><span><b>${D.turfs.length}</b> sections</span><span><b>${D.nbhds.length}</b> neighborhoods</span>`;
 
   map = L.map("map", { zoomControl: true, attributionControl: true, preferCanvas: false, zoomSnap: 0.25 });
-  map.attributionControl.setPrefix(false).addAttribution("Tax lots &amp; streets: Oregon Metro RLIS, Nov 2026");
+  map.attributionControl.setPrefix(false).addAttribution("Tax lots, streets &amp; river: Oregon Metro RLIS, Nov 2026");
   const cs = getComputedStyle(document.documentElement);
   const c = (n) => cs.getPropertyValue(n).trim();
   const streetsCanvas = L.canvas({ padding: 0.3 });
@@ -823,6 +824,9 @@ async function init() {
   map.createPane("back"); map.getPane("back").style.zIndex = 350; map.getPane("back").style.pointerEvents = "none";
   backCanvas = L.canvas({ pane: "back", padding: 0.3 });
   lotGroup = L.layerGroup(); nearLayer = L.layerGroup().addTo(map);
+  fetch("water.json", fresh).then(r => r.ok ? r.json() : null).then(j => {
+    if (j) L.polygon(j.map(p => p.map(ring => ring.map(q => [q[1], q[0]]))), { renderer: backCanvas, pane: "back", stroke: false, fillColor: c("--water"), fillOpacity: 1, interactive: false }).addTo(map).bringToBack();
+  }).catch(() => {});
   fetch("lots.json", fresh).then(r => r.ok ? r.json() : null).then(j => { if (j) { LOTS = j; buildLots(); } }).catch(() => {});
   map.on("zoomend", showLots);
 
