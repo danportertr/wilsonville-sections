@@ -796,7 +796,9 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
 
 async function init() {
-  [D, ST] = await Promise.all([fetch("sections.json").then(r => r.json()), fetch("streets.json").then(r => r.json())]);
+  // "no-cache" makes the browser check with the server each time, so section changes show up right away
+  const fresh = { cache: "no-cache" };
+  [D, ST] = await Promise.all([fetch("sections.json", fresh).then(r => r.json()), fetch("streets.json", fresh).then(r => r.json())]);
   D.turfs.forEach(t => byId[t.id] = t);
   const nHomes = D.turfs.reduce((a, t) => a + t.n, 0);
   $("#stats").innerHTML = `<span><b>${nHomes.toLocaleString()}</b> homes</span><span><b>${D.turfs.length}</b> sections</span><span><b>${D.nbhds.length}</b> neighborhoods</span>`;
@@ -821,7 +823,7 @@ async function init() {
   map.createPane("back"); map.getPane("back").style.zIndex = 350; map.getPane("back").style.pointerEvents = "none";
   backCanvas = L.canvas({ pane: "back", padding: 0.3 });
   lotGroup = L.layerGroup(); nearLayer = L.layerGroup().addTo(map);
-  fetch("lots.json").then(r => r.ok ? r.json() : null).then(j => { if (j) { LOTS = j; buildLots(); } }).catch(() => {});
+  fetch("lots.json", fresh).then(r => r.ok ? r.json() : null).then(j => { if (j) { LOTS = j; buildLots(); } }).catch(() => {});
   map.on("zoomend", showLots);
 
   const bounds = L.latLngBounds([]);
