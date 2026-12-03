@@ -880,8 +880,11 @@ function drawNear(id) {
   });
 }
 
+// Sections that were renamed: old links and QR codes still open the right section.
+const RENAMED = { "VB-37": "HW-01" };
 function route() {
-  const id = decodeURIComponent(location.hash.slice(1));
+  let id = decodeURIComponent(location.hash.slice(1));
+  if (RENAMED[id]) { history.replaceState(null, "", "#" + RENAMED[id]); id = RENAMED[id]; }
   if (byId[id]) showTurf(id); else showOverview();
 }
 function go(id) { if (location.hash.slice(1) === id) route(); else location.hash = id; }

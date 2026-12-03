@@ -38,9 +38,10 @@ everything else. Keep the other IDs as they are; gaps in numbering are fine.
 - Dec 2, 2026: AM-02 merged into AM-01, and the 73 numbered units there (apartments) were removed
   from the data in step 1. AM-01 is now 69 homes: Vale Ct / Greenway / Terrene plus a separate
   pocket of 12 on Ryber Rd about 900 ft east. There is no AM-02 any more.
-- Dec 2, 2026: VB-37 is the Hazelwood neighborhood, not Villebois. It keeps the ID VB-37 but is
-  listed as its own neighborhood (`OWN_NBHD` in step 4, locked mode only; `--reassign` would fold
-  it back into Villebois and renumber). Three lots there that aren't single-family homes were
+- Dec 2, 2026: the old VB-37 is the Hazelwood neighborhood, not Villebois. It was renamed HW-01
+  and is listed as its own neighborhood (`OWN_NBHD` in step 4, locked mode only; `--reassign`
+  would fold it back into Villebois and renumber). Old `#VB-37` links and QR codes are redirected
+  to HW-01 by `RENAMED` in `index.html`; add to that map if another section is ever renamed. Three lots there that aren't single-family homes were
   added to `EXCLUDE`.
 
 ## Layout
